@@ -1,0 +1,27 @@
+{
+  // F5 (ya da sol menüde "Run and Debug") ile çalıştırma seçenekleri.
+  // Üstteki açılır listeden hangisini istediğini seç, sonra yeşil ▶ düğmesine bas.
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Moodify (Windows)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "deviceId": "windows"
+    },
+    {
+      "name": "Moodify (telefon / emülatör)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart"
+    },
+    {
+      "name": "Moodify (release, telefon)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "flutterMode": "release"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  // Kaydedince kod otomatik düzenlensin (girintiler, boşluklar) ve import'lar sıralansın
+  "[dart]": {
+    "editor.formatOnSave": true,
+    "editor.rulers": [120],
+    "editor.codeActionsOnSave": {
+      "source.organizeImports": "explicit"
+    }
+  },
+  "dart.lineLength": 120,
+  // Ekranı değiştirip kaydedince uygulama yeniden başlamadan güncellenir (hot reload)
+  "dart.flutterHotReloadOnSave": "all",
+  // Widget ağacındaki kapanış parantezlerinin yanında "// Column" gibi ipuçları
+  "dart.closingLabels": true,
+  "dart.previewFlutterUiGuides": true,
+  "files.exclude": {
+    "**/.dart_tool": true,
+    "**/build": true
+  },
+  "cmake.sourceDirectory": "C:/Users/emirk/moodify_flutter/windows"
+}

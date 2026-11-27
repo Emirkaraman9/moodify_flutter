@@ -1,0 +1,4 @@
+{
+  // VS Code bu projeyi açınca eksikse bu eklentileri kurmayı önerir
+  "recommendations": ["dart-code.dart-code", "dart-code.flutter"]
+}
