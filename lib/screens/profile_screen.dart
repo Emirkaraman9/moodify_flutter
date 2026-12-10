@@ -8,8 +8,10 @@ import '../services/lock_service.dart';
 import '../services/notification_service.dart';
 import '../state/auth_store.dart';
 import '../state/entries_store.dart';
+import '../state/horoscope_store.dart';
 import '../state/settings_store.dart';
 import '../theme/app_theme.dart';
+import '../widgets/horoscope_widgets.dart';
 import '../widgets/settings_widgets.dart';
 import '../widgets/ui/ui.dart';
 
@@ -163,6 +165,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final s = context.watch<SettingsStore>();
     final user = context.watch<AuthStore>().user;
     final entryCount = context.watch<EntriesStore>().entries.length;
+    final zodiac = context.watch<HoroscopeStore>().sign;
 
     return AppScreen(
       children: [
@@ -261,6 +264,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         options: [for (final t in ThemePreference.values) SegmentOption(t, _themeLabel(t))],
                       )
                     : null,
+              ),
+              SettingsRow(
+                icon: AppIcons.sparkle,
+                title: Tr.horoscope.profileRow,
+                value: zodiac?.label ?? Tr.horoscope.notSelected,
+                onTap: () => pickZodiac(context),
               ),
               SettingsRow(icon: AppIcons.help, title: Tr.profile.help, onTap: () => openAbout(context), last: true),
             ],

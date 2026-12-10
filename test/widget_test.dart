@@ -58,12 +58,12 @@ void main() {
     var fields = find.byType(TextField);
     await tester.enterText(fields.at(0), 'Deniz');
     await tester.enterText(fields.at(1), 'deniz@ornek.com');
-    await tester.enterText(fields.at(2), 'gizli123');
+    await tester.enterText(fields.at(2), 'gizli123!');
     await tester.enterText(fields.at(3), 'gizli999');
     await tapOn(tester, find.text('Hesabımı oluştur'));
     await waitFor(tester, find.text('Şifreler birbiriyle aynı değil.'));
 
-    await tester.enterText(fields.at(3), 'gizli123');
+    await tester.enterText(fields.at(3), 'gizli123!');
     await tapOn(tester, find.text('Hesabımı oluştur'));
     await waitFor(tester, find.text('Merhaba, Deniz'));
     expect(find.text('İstatistikler'), findsOneWidget); // alt sekme çubuğu
@@ -87,7 +87,7 @@ void main() {
     await tapOn(tester, find.text('Giriş yap').last);
     await waitFor(tester, find.text('E-posta ya da şifre hatalı.'));
 
-    await tester.enterText(fields.at(1), 'gizli123');
+    await tester.enterText(fields.at(1), 'gizli123!');
     await tapOn(tester, find.text('Giriş yap').last);
     await waitFor(tester, find.text('Merhaba, Deniz'));
   }, timeout: const Timeout(Duration(minutes: 2)));

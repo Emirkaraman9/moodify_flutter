@@ -3,14 +3,17 @@ import 'package:provider/provider.dart';
 
 import '../l10n/tr.dart';
 import '../navigation.dart';
+import '../services/horoscope_service.dart';
 import '../services/insights.dart';
 import '../services/stats.dart';
 import '../state/auth_store.dart';
 import '../state/entries_store.dart';
+import '../state/horoscope_store.dart';
 import '../state/settings_store.dart';
 import '../theme/app_theme.dart';
 import '../utils/dates.dart';
 import '../widgets/entry_widgets.dart';
+import '../widgets/horoscope_widgets.dart';
 import '../widgets/insight_widgets.dart';
 import '../widgets/mood.dart';
 import '../widgets/ui/ui.dart';
@@ -138,6 +141,10 @@ class HomeScreen extends StatelessWidget {
             ),
           ],
 
+          // Burcun: günlük yorum (internetten)
+          const SizedBox(height: 24),
+          const _FadeInUp(delay: 60, child: _HoroscopeCard()),
+
           // Haftalık şerit + seri
           const SizedBox(height: 24),
           _FadeInUp(
@@ -236,6 +243,92 @@ class HomeScreen extends StatelessWidget {
             ),
           ),
         ],
+      ],
+    );
+  }
+}
+
+/// "Burcun" kartı. Burç seçilmemişse seçmeye davet eder; seçiliyse günlük yorumun başını gösterir.
+class _HoroscopeCard extends StatelessWidget {
+  const _HoroscopeCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final sign = context.select<HoroscopeStore, ZodiacSign?>((s) => s.sign);
+
+    if (sign == null) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SectionHeader(title: Tr.horoscope.homeTitle),
+          Pressable(
+            onTap: () => pickZodiac(context),
+            pressedOpacity: 0.85,
+            semanticLabel: '${Tr.horoscope.pickBody} ${Tr.horoscope.pickCta}',
+            excludeChildSemantics: true,
+            child: AppCard(
+              color: c.insight,
+              radius: 20,
+              child: Row(
+                children: [
+                  AppIcon(AppIcons.sparkle, color: c.insightInk),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        AppText(Tr.horoscope.pickBody, variant: TextVariant.bodySm),
+                        const SizedBox(height: 8),
+                        AppText('${Tr.horoscope.pickCta}  →', variant: TextVariant.bodyStrong, color: c.primary),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SectionHeader(
+          title: Tr.horoscope.homeTitle,
+          actionLabel: Tr.horoscope.more,
+          onAction: () => openHoroscope(context),
+        ),
+        Pressable(
+          onTap: () => openHoroscope(context),
+          pressedOpacity: 0.85,
+          isButton: false,
+          child: AppCard(
+            radius: 20,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                ZodiacBadge(sign: sign),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      AppText(
+                        '${upperTr(sign.label)} · ${Tr.horoscope.today}',
+                        variant: TextVariant.overlineSm,
+                        color: c.primary,
+                      ),
+                      const SizedBox(height: 8),
+                      const HoroscopeBody(period: HoroscopePeriod.daily, maxLines: 4),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
       ],
     );
   }

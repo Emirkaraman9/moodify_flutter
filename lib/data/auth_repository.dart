@@ -34,7 +34,7 @@ class AuthRepository {
   Future<User> register({required String name, required String email, required String password}) async {
     final db = await AppDatabase.instance;
     final cleanEmail = normalizeEmail(email);
-    final salt = _randomSalt();
+    final salt = randomSalt();
     final hash = hashPassword(password, salt);
     final now = DateTime.now().toUtc().toIso8601String();
 
@@ -62,10 +62,48 @@ class AuthRepository {
     return _sameText(hash, row['password_hash'] as String) ? User.fromRow(row) : null;
   }
 
+  /// Google ile girişte: bu e-postayla hesap varsa onu döner, yoksa yeni hesap açar.
+  ///
+  /// Google e-posta adresinin o kişiye ait olduğunu zaten doğruladı; bu yüzden aynı e-postayla
+  /// daha önce şifreyle açılmış hesap da aynı hesap sayılır (kayıtlar kaybolmaz).
+  /// Yeni açılan hesaba kimsenin bilmediği rastgele bir şifre konur: şifreyle giriş yapılamaz,
+  /// istenirse "Şifremi unuttum" ile bir şifre belirlenebilir.
+  Future<User> findOrCreateExternal({required String name, required String email}) async {
+    final existing = await findByEmail(email);
+    if (existing != null) return existing;
+    final r = Random.secure();
+    final randomPassword = base64Encode(List<int>.generate(32, (_) => r.nextInt(256)));
+    try {
+      return await register(name: name, email: email, password: randomPassword);
+    } on AuthException {
+      // Aynı anda iki kez basıldıysa hesap az önce açılmış olabilir
+      final again = await findByEmail(email);
+      if (again != null) return again;
+      rethrow;
+    }
+  }
+
   Future<User?> getById(int id) async {
     final db = await AppDatabase.instance;
     final rows = await db.rawQuery('SELECT id, name, email FROM users WHERE id = ?', [id]);
     return rows.isEmpty ? null : User.fromRow(rows.first);
+  }
+
+  Future<User?> findByEmail(String email) async {
+    final db = await AppDatabase.instance;
+    final rows = await db.rawQuery('SELECT id, name, email FROM users WHERE email = ?', [normalizeEmail(email)]);
+    return rows.isEmpty ? null : User.fromRow(rows.first);
+  }
+
+  /// Şifreyi değiştirir (yeni tuzla). "Şifremi unuttum" akışında kullanılır.
+  Future<void> updatePassword(int id, String password) async {
+    final db = await AppDatabase.instance;
+    final salt = randomSalt();
+    await db.rawUpdate('UPDATE users SET password_hash = ?, salt = ? WHERE id = ?', [
+      hashPassword(password, salt),
+      base64Encode(salt),
+      id,
+    ]);
   }
 
   Future<void> updateName(int id, String name) async {
@@ -98,7 +136,7 @@ class AuthRepository {
     return base64Encode(out.toBytes().sublist(0, _keyLength));
   }
 
-  static List<int> _randomSalt() {
+  static List<int> randomSalt() {
     final r = Random.secure();
     return List<int>.generate(16, (_) => r.nextInt(256));
   }

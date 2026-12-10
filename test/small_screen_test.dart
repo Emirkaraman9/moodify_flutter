@@ -56,12 +56,15 @@ void main() {
     await settle(tester);
     await tester.pumpAndSettle();
 
+    // Google butonu küçük ekranda da görünür (taşma olursa test zaten düşer)
+    expect(find.bySemanticsLabel('Google ile devam et'), findsOneWidget);
+
     // Üye ol: isim, e-posta, şifre, şifre tekrar
     final fields = find.byType(TextField);
     await tester.enterText(fields.at(0), 'Deniz');
     await tester.enterText(fields.at(1), 'deniz@ornek.com');
-    await tester.enterText(fields.at(2), 'gizli123');
-    await tester.enterText(fields.at(3), 'gizli123');
+    await tester.enterText(fields.at(2), 'gizli123!');
+    await tester.enterText(fields.at(3), 'gizli123!');
     await tapOn(tester, find.text('Hesabımı oluştur'));
     await waitFor(tester, find.text('Merhaba, Deniz'));
 
@@ -99,7 +102,8 @@ void main() {
     await tester.pumpAndSettle();
     await tapOn(tester, find.bySemanticsLabel('Takvim görünümü'));
     await tester.pumpAndSettle();
-    expect(find.text('Bu ay kayıt yok'), findsNothing);
+    // Demo bugünü boş bırakır; ayın 1'inde bu ayda henüz kayıt olmaz
+    if (DateTime.now().day > 1) expect(find.text('Bu ay kayıt yok'), findsNothing);
 
     // Ana Sayfa → bugünün kaydı (demo bugünü boş bırakır)
     await tapOn(tester, find.text('Ana Sayfa'));

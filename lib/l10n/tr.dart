@@ -19,7 +19,9 @@ class Tr {
   static const about = _About();
   static const onboarding = _Onboarding();
   static const auth = _Auth();
+  static const forgot = _Forgot();
   static const insights = _Insights();
+  static const horoscope = _Horoscope();
   static const time = _Time();
   static const lock = _Lock();
   static const notification = _Notification();
@@ -333,11 +335,49 @@ class _Auth {
   final errorName = 'İsmini yazmalısın.';
   final errorEmail = 'Geçerli bir e-posta adresi yaz.';
   String errorPasswordShort(int min) => 'Şifre en az $min karakter olmalı.';
+  final errorPasswordSpecial = 'Şifre en az bir özel karakter içermeli (ör. ! ? . * - _ @ #).';
+  String passwordRule(int min) => 'En az $min karakter ve en az bir özel karakter (ör. ! ? . * - _ @ #)';
+  final forgotLink = 'Şifremi unuttum';
   final errorPasswordMismatch = 'Şifreler birbiriyle aynı değil.';
   final errorPasswordEmpty = 'Şifreni yazmalısın.';
   final errorEmailTaken = 'Bu e-posta ile zaten bir hesap var. Giriş yapmayı dene.';
   final errorWrong = 'E-posta ya da şifre hatalı.';
   final errorUnknown = 'Bir sorun oluştu. Lütfen tekrar dene.';
+  final or = 'veya';
+  final googleCta = 'Google ile devam et';
+  final googleNotConfigured = 'Google ile giriş henüz ayarlanmadı. Şimdilik e-posta ve şifreyle devam edebilirsin.';
+  final googleUnsupported = 'Bu cihazda Google ile giriş desteklenmiyor.';
+  String googleConfigError(String detail) => 'Google ile giriş ayarlarında bir sorun var. ($detail)';
+  String googleFailed(String detail) => 'Google ile giriş yapılamadı. ($detail)';
+}
+
+class _Forgot {
+  const _Forgot();
+  final title = 'Şifreni mi unuttun?';
+  final body = 'Hesabının e-posta adresini yaz, sana 6 haneli bir kod gönderelim.';
+  final sendCta = 'Kod gönder';
+  final codeTitle = 'Kodu gir';
+  String codeBody(String email, int minutes) =>
+      '$email adresine 6 haneli bir kod gönderdik. Kod $minutes dakika geçerli. Gelen kutunda yoksa spam klasörüne de bak.';
+  final code = '6 haneli kod';
+  final newPassword = 'Yeni şifre';
+  final newPasswordAgain = 'Yeni şifre (tekrar)';
+  final resetCta = 'Şifremi değiştir';
+  final resend = 'Kodu tekrar gönder';
+  String resendIn(int s) => 'Kodu tekrar gönder ($s sn)';
+  final resent = 'Yeni kod gönderildi.';
+  final changeEmail = 'E-postayı değiştir';
+  final done = 'Şifren değişti, giriş yapıldı.';
+  final errorNoAccount = 'Bu e-postayla bu cihazda bir hesap yok.';
+  String errorWait(int s) => 'Yeni kod istemek için $s saniye bekle.';
+  final errorCodeFormat = 'Kod 6 rakamdan oluşmalı.';
+  final errorCodeInvalid = 'Kodun süresi dolmuş ya da geçersiz. Yeni kod iste.';
+  String errorCodeWrong(int left) => 'Kod hatalı. $left deneme hakkın kaldı.';
+  final errorTooMany = 'Çok fazla hatalı deneme. Yeni kod iste.';
+  final errorNotConfigured = 'E-posta gönderimi henüz ayarlanmadı, şu an kod gönderilemiyor.';
+  final errorOffline = 'Kod gönderilemedi. İnternet bağlantını kontrol edip tekrar dene.';
+  String errorSend(int status, String reason) =>
+      'Kod gönderilemedi (hata $status). Biraz sonra tekrar dene.${reason.isEmpty ? '' : '\nEmailJS: $reason'}';
 }
 
 class _Insights {
@@ -429,6 +469,32 @@ class _Notification {
   final title = 'Bugün nasılsın?';
   final body = 'Birkaç saniyeni ayırıp günü kaydetmek ister misin?';
   final channel = 'Günlük hatırlatıcı';
+}
+
+class _Horoscope {
+  const _Horoscope();
+  final homeTitle = 'Burcun';
+  final screenTitle = 'Burç yorumu';
+  final more = 'Devamı';
+  final pickTitle = 'Burcunu seç';
+  final pickBody = 'Burcunu seçersen her gün yorumun burada görünür.';
+  final pickCta = 'Burç seç';
+  final profileRow = 'Burcum';
+  final notSelected = 'Seçilmedi';
+  final hide = 'Burç yorumu gösterme';
+  final change = 'Burcu değiştir';
+  final daily = 'Günlük';
+  final weekly = 'Haftalık';
+  final monthly = 'Aylık';
+  final today = 'BUGÜN';
+  final thisWeek = 'BU HAFTA';
+  final thisMonth = 'BU AY';
+  final loading = 'Yorum getiriliyor…';
+  final errorTitle = 'Yorum şu an alınamadı';
+  final errorBody = 'İnternet bağlantını kontrol edip tekrar deneyebilirsin.';
+  final notTranslated = 'Çeviri şu an yapılamadı, yorum İngilizce gösteriliyor.';
+  final footer =
+      'Burç yorumları eğlence amaçlıdır. freehoroscopeapi.com sitesinden alınır ve MyMemory ile otomatik olarak Türkçeye çevrilir; bu yüzden bazı cümleler biraz çeviri gibi görünebilir. Bu servislere sadece burcun gönderilir, kayıtların ve hesap bilgilerin gönderilmez.';
 }
 
 class _Common {

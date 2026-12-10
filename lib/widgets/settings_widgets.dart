@@ -201,9 +201,20 @@ class _Unit extends StatelessWidget {
       child: Row(
         children: [
           btn('−', Tr.time.decrease(label), onMinus),
-          SizedBox(
-            width: 56,
-            child: AppText(value, variant: TextVariant.stat, align: TextAlign.center),
+          // Sabit genişlik yerine "en az 56": büyük yazı boyutunda kutu rakamlarla birlikte büyür,
+          // "00" düğmelerin altına taşmaz. Satır yine de sığmazsa üstteki FittedBox küçültür.
+          // tabularFigures: her rakam aynı genişlikte, saat değişince düğmeler kaymaz.
+          ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: 56),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 6),
+              child: AppText(
+                value,
+                variant: TextVariant.stat,
+                align: TextAlign.center,
+                style: const TextStyle(fontFeatures: [FontFeature.tabularFigures()]),
+              ),
+            ),
           ),
           btn('+', Tr.time.increase(label), onPlus),
         ],

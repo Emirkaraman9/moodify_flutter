@@ -10,6 +10,7 @@ import 'screens/onboarding_screen.dart';
 import 'state/app_bootstrap.dart';
 import 'state/auth_store.dart';
 import 'state/entries_store.dart';
+import 'state/horoscope_store.dart';
 import 'state/lock_store.dart';
 import 'state/settings_store.dart';
 import 'theme/app_theme.dart';
@@ -30,6 +31,11 @@ class MoodifyApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => SettingsStore()),
         ChangeNotifierProvider(create: (_) => EntriesStore()),
         ChangeNotifierProvider(create: (ctx) => AuthStore(ctx.read<EntriesStore>())),
+        // Burç: giriş yapan kullanıcı değişince o hesabın burcunu yükler
+        ChangeNotifierProxyProvider<AuthStore, HoroscopeStore>(
+          create: (_) => HoroscopeStore(),
+          update: (_, auth, store) => store!..bindUser(auth.user?.id),
+        ),
         ChangeNotifierProvider(create: (_) => LockStore()),
         ChangeNotifierProvider(create: (_) => ShellController()),
         ChangeNotifierProvider(

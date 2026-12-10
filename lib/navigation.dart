@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'screens/about_screen.dart';
 import 'screens/entry_detail_screen.dart';
 import 'screens/entry_form_screen.dart';
+import 'screens/horoscope_screen.dart';
 import 'screens/insights_screen.dart';
 
 /// Ekranlar arası geçişler tek yerde. Ekranlar `Navigator.push(...)` ayrıntısını bilmez,
@@ -42,6 +43,10 @@ Future<void> openEntryDetail(BuildContext context, int id) {
 
 Future<void> openAbout(BuildContext context) {
   return Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AboutScreen()));
+}
+
+Future<void> openHoroscope(BuildContext context) {
+  return Navigator.of(context).push(MaterialPageRoute(builder: (_) => const HoroscopeScreen()));
 }
 
 Future<void> openInsights(BuildContext context) {

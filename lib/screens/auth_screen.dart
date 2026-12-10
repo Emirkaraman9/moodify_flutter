@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 
 import '../data/auth_repository.dart';
 import '../l10n/tr.dart';
 import '../navigation.dart';
+import 'forgot_password_screen.dart';
 import '../state/auth_store.dart';
 import '../theme/app_theme.dart';
 import '../widgets/mood.dart';
@@ -11,9 +13,9 @@ import '../widgets/ui/ui.dart';
 
 enum _Mode { login, register }
 
-/// Giriş Yap / Üye Ol (onboarding'in görsel diliyle).
-/// Tek ekran, üstteki seçiciyle iki form arasında geçilir. Başarılı olunca kök widget
-/// (`_RootGate`) kullanıcı giriş yaptığını görür ve kendiliğinden Ana Sayfa'ya geçer.
+/// GiriÅŸ Yap / Ãœye Ol (onboarding'in gÃ¶rsel diliyle).
+/// Tek ekran, Ã¼stteki seÃ§iciyle iki form arasÄ±nda geÃ§ilir. BaÅŸarÄ±lÄ± olunca kÃ¶k widget
+/// (`_RootGate`) kullanÄ±cÄ± giriÅŸ yaptÄ±ÄŸÄ±nÄ± gÃ¶rÃ¼r ve kendiliÄŸinden Ana Sayfa'ya geÃ§er.
 class AuthScreen extends StatefulWidget {
   const AuthScreen({super.key});
 
@@ -29,6 +31,7 @@ class _AuthScreenState extends State<AuthScreen> {
   final _passwordAgain = TextEditingController();
   bool _showPassword = false;
   bool _busy = false;
+  bool _googleBusy = false;
   String? _error;
 
   bool get _isRegister => _mode == _Mode.register;
@@ -68,13 +71,35 @@ class _AuthScreenState extends State<AuthScreen> {
         await auth.login(email: _email.text, password: _password.text);
       }
       haptic(Haptic.success);
-      if (mounted) context.read<ShellController>().goTo(Tabs.home); // her girişte Ana Sayfa'dan başla
+      if (mounted) context.read<ShellController>().goTo(Tabs.home); // her giriÅŸte Ana Sayfa'dan baÅŸla
     } on AuthException catch (e) {
       if (mounted) setState(() => _error = e.message);
     } catch (_) {
       if (mounted) setState(() => _error = Tr.auth.errorUnknown);
     } finally {
       if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _google() async {
+    FocusScope.of(context).unfocus();
+    setState(() {
+      _googleBusy = true;
+      _error = null;
+    });
+    final auth = context.read<AuthStore>();
+    try {
+      final signedIn = await auth.signInWithGoogle();
+      if (signedIn) {
+        haptic(Haptic.success);
+        if (mounted) context.read<ShellController>().goTo(Tabs.home);
+      }
+    } on AuthException catch (e) {
+      if (mounted) setState(() => _error = e.message);
+    } catch (_) {
+      if (mounted) setState(() => _error = Tr.auth.errorUnknown);
+    } finally {
+      if (mounted) setState(() => _googleBusy = false);
     }
   }
 
@@ -155,7 +180,7 @@ class _AuthScreenState extends State<AuthScreen> {
                 ),
                 const SizedBox(height: 16),
 
-                // Form alanları
+                // Form alanlarÄ±
                 if (_isRegister) ...[
                   AppTextField(
                     controller: _name,
@@ -201,9 +226,28 @@ class _AuthScreenState extends State<AuthScreen> {
                     autofillHints: const [AutofillHints.newPassword],
                     onSubmitted: (_) => _submit(),
                   ),
+                  const SizedBox(height: 8),
+                  AppText(
+                    Tr.auth.passwordRule(AuthStore.minPasswordLength),
+                    variant: TextVariant.micro,
+                    color: c.textMuted,
+                  ),
                 ],
+                if (!_isRegister)
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: Pressable(
+                      onTap: () =>
+                          Navigator.of(context)
+                              .push(MaterialPageRoute(builder: (_) => ForgotPasswordScreen(initialEmail: _email.text))),
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(10, 10, 4, 4),
+                        child: AppText(Tr.auth.forgotLink, variant: TextVariant.label, color: c.primary),
+                      ),
+                    ),
+                  ),
 
-                // Hata mesajı (ekran okuyucu da hemen okusun)
+                // Hata mesajÄ± (ekran okuyucu da hemen okusun)
                 AnimatedSize(
                   duration: const Duration(milliseconds: 200),
                   child: _error == null
@@ -221,7 +265,21 @@ class _AuthScreenState extends State<AuthScreen> {
                   label: _isRegister ? Tr.auth.registerCta : Tr.auth.loginCta,
                   onPressed: _submit,
                   loading: _busy,
+                  disabled: _googleBusy,
                 ),
+                const SizedBox(height: 18),
+                Row(
+                  children: [
+                    Expanded(child: Divider(color: c.divider, height: 1)),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      child: AppText(Tr.auth.or, variant: TextVariant.labelSm, color: c.textMuted),
+                    ),
+                    Expanded(child: Divider(color: c.divider, height: 1)),
+                  ],
+                ),
+                const SizedBox(height: 18),
+                _GoogleButton(onPressed: _google, loading: _googleBusy, disabled: _busy),
                 const SizedBox(height: 8),
                 Center(
                   child: Pressable(
@@ -240,6 +298,52 @@ class _AuthScreenState extends State<AuthScreen> {
               ],
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Google'Ä±n marka kurallarÄ±na uygun "Google ile devam et" butonu: aÃ§Ä±k zemin, renkli "G", ince Ã§erÃ§eve.
+class _GoogleButton extends StatelessWidget {
+  const _GoogleButton({required this.onPressed, required this.loading, required this.disabled});
+
+  final VoidCallback onPressed;
+  final bool loading;
+  final bool disabled;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Pressable(
+      onTap: loading || disabled ? null : onPressed,
+      haptic: Haptic.light,
+      pressedOpacity: 0.85,
+      semanticLabel: Tr.auth.googleCta,
+      excludeChildSemantics: true,
+      child: Opacity(
+        opacity: disabled ? 0.5 : 1,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 52),
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: c.surface,
+            borderRadius: BorderRadius.circular(Radii.button),
+            border: Border.all(color: c.border),
+          ),
+          child: loading
+              ? SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2.2, color: c.primary))
+              : Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    SvgPicture.asset('assets/icons/google-g.svg', width: 20, height: 20),
+                    const SizedBox(width: 12),
+                    Flexible(
+                      child: AppText(Tr.auth.googleCta, variant: TextVariant.button, color: c.text),
+                    ),
+                  ],
+                ),
         ),
       ),
     );
